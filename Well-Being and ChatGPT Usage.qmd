@@ -1,0 +1,885 @@
+---
+title: "Well-Being and ChatGPT Usage"
+author: "Junkai Chen, Sebastian M-H, Isabella Yoyongco"
+date: today
+format:
+  dashboard:
+    logo: "https://ischool.uw.edu/sites/default/files/inline-images/logo-black.jpg"
+    theme: [simplex, custom.scss]
+    embed-resources: true
+---
+
+```{r}
+#| include: false
+
+library(tidyr)
+library(dplyr)
+library(ggplot2)
+library(stringr)
+library(plotly)
+library(DT)
+
+custom_colors <- c("#4B2E83", "#B7A57A")
+```
+
+```{r}
+#| include: false
+
+adult25_df <- read.csv("adult25_decoded.csv")
+
+chatgpt_usage_df <- read.csv(
+  text = "age_group,2023,2024,2025,2026
+18-29,33,43,58,61
+30-49,21,27,41,55
+50-64,13,17,25,37
+65+,4,6,10,19
+U.S. adults,18,23,34,44",
+  check.names = FALSE
+)
+
+chatgpt_usage_long_df <- chatgpt_usage_df |>
+  pivot_longer(
+    cols = -age_group,
+    names_to = "year",
+    values_to = "usage_percent"
+  )
+```
+
+```{r}
+#| include: false
+
+chatgpt_2025_df <- chatgpt_usage_long_df |>
+  filter(year == "2025") |>
+  select(age_group, usage_percent)
+
+The_filter_df <- adult25_df |>
+  select(
+    AGEP_A,
+    WPHSOCFC_A,
+    SUPPORT_A,
+    LONELY_A,
+    SCONNECT1_A
+  )
+```
+
+```{r}
+#| include: false
+
+age_ranged_df <- The_filter_df |>
+  mutate(AGEP_A = as.numeric(AGEP_A)) |>
+  filter(AGEP_A >= 18, AGEP_A <= 49) |>
+  mutate(
+    age_group = case_when(
+      AGEP_A <= 29 ~ "18-29",
+      AGEP_A <= 49 ~ "30-49"
+    )
+  )
+```
+
+```{r}
+#| include: false
+
+joined_df <- age_ranged_df |>
+  left_join(chatgpt_2025_df, by = "age_group")
+```
+# Topical Overview {scrolling="true"}
+
+## Row {height=300px}
+
+::: {.card title="Project Overview and Research Background"}
+
+Our project focuses on the social and mental wellbeing of adults and the relationship that it could have with the use of chatbots across age-groups. With current AI technology, people often see AI as making their lives easier by providing quick access to information or to solve problems or questions. What is largely overlooked, however, is that dependence on AI chatbots extends beyond the academic parts of people's lives. As LLMs grow, companies have created opportunities for chatbots designed to simulate a persona (characters, celebrities, and roleplaying scenarios). Millions of users, however, use these specialized chatbots as social outlets, whether to vent, seek advice, or create a digital placebo connection. We want to discuss the potential danger that AI poses to the social and mental well-being of young adults in the United States.
+
+:::
+
+## Row {height=380px}
+
+::: {.card title="Reference 1: National Alliance on Mental Illness (NAMI)"}
+
+When gaining reference points to work off of for this project we came across the website NAMI (https://www.nami.org/ai-and-mental-health/). The National Alliance on Mental Illness talked about the increase of adults that plan to use AI to help aid their mental wellbeing. We found their work in looking at AI tools and how they interact with people seeking mental health aid to be interesting. Now while this may seem like a good thing on the outside we saw it as an opportunity to look into what aspects of people's lives could be driving them to rely on AI to help them instead of people.
+
+:::
+
+::: {.card title="Reference 2: University of Kansas"}
+
+Another reference point is this University of Kansas article (https://news.ku.edu/news/article/ai-friends-a-threat-to-lonely-people-ku-expert-says), which gives background to the consequences of considering AI as a sole support for social wellbeing. It’s main takeaway is the lack thereof of a relationship without real reciprocation and quality; as AI talks to people with the intent of soothing them.
+
+:::
+
+## Row {height=620px}
+
+::: {.card title="Research Questions and Dataset Selection"}
+
+The three driving questions that we used when analyzing the data we found are,
+
+**”Is there an association between higher levels of reported loneliness and higher chatbot usage?”,**
+
+**“Do older adults with less AI use experience better socializing scores?”,**
+
+**and “Does a person's age help to dictate if they go to AI for social or emotional support?”**.
+
+We used these questions to help direct us when we were both searching for our datasets as well as when we worked with the datasets to select variables that could help provide us with answers.
+
+The first dataset that we decided to use is from the National Health Interview Survey(https://www.cdc.gov/nchs/nhis/documentation/2025-nhis.html). We choose this dataset as it measures different aspects of mental and social health across different adult age groups and as such allows us to look at the current well-being of younger adults vs older adults which we planned to use to compare with chatbot usage being something that is much more widely used by the younger population.
+
+The second dataset that we are using is from the pew research center(https://www.pewresearch.org/internet/2026/06/17/americans-and-ai-appendix-detailed-chart-and-tables/) which is widely recognized as a reliable source of data. This dataset helped us to find the usage of AI chatbot usage, specifically chatbot, across different age groups as well as how it's changed over the past few years.
+
+Another driving part of why we used these datasets is because the sources make sure to keep ethical and moral principles in place when collecting their data and as such the information that we are analyzing is not inherently harmful to anyone.
+
+:::
+
+## Row {height=500px}
+
+::: {.card title="Research Limitations and Significance"}
+
+Now while there may be some limitations to this data, such as not knowing exactly what the chatbots were used for, we wanted to see if there was a relationship between social and mental struggles and the growing dependence on those chatbots.
+
+With the rapid growth artificial intelligence has seen in the past decade, people focus solely on its achievements, so its negative potential is still something largely left untouched. Although it may be easy to talk to, it does not offer the opportunity to build the proper social skills that will help a person navigate the world. Furthermore, it may cause or be linked to other health issues in a person's life.
+
+Doing further research on this subject could give people, organizations, AI companies, etc. A better understanding of the consequences of its overuse. This information can help these groups decide things such as changing policies, adopting new rules, and assessing the technology.
+
+AI is still constantly improving, with its potential not yet measurable. With new generations growing up around this rapidly evolving technology, we find it important to examine the potential outcomes for their development and keep up with current litigation.
+
+By looking over datasets on both the usage of chatbots and AI by adults of different age groups and by looking at the general well-being datasets that also cover those ages we aimed to find implications as to how AI is affecting current generations and what that could predict about the generations to come.
+
+:::
+
+## Row {height=480px}
+
+:::: {.card title="AI Chatbots and Social Well-Being"}
+
+![](images.png){height=340px fig-align="center" fig-alt="An illustration of a small robotic therapist sitting on a person's shoulder."}
+
+::: {style="text-align: center; margin-top: 15px;"}
+
+**Image Source:** [Javier Jaén / The Guardian](https://www.theguardian.com/lifeandstyle/2024/mar/02/can-ai-chatbot-therapists-do-better-than-the-real-thing)
+
+:::
+
+:::
+
+# Data Context {scrolling="true"}
+
+## Row
+
+::: {.card title="Dataset 1: National Health Interview Survey (NHIS) 2025"}
+
+The first dataset we used is the 2025 National Health Interview Survey (NHIS), created by the National Center for Health Statistics (NCHS), which is part of the Centers for Disease Control and Prevention (CDC). The dataset contains 24,215 observations collected through household interviews with adults in the United States in 2025 and is the most up to date survey. 
+
+In 2025, AI use is widespread, especially among the U.S population. Because it has been a few years since generative A.I’s initial debut (now advancing to chatbots for social usage), this year can give a general overview of its regular use for the foreseeable future, without interruptions.
+
+Each row represents an adult who participated in the survey. The dataset includes information about demographics, general health, loneliness, social and emotional support, and social connections. For our project, we focus on adults between the ages of 18 and 49.
+
+The benefit of this dataset is that it contains a large sample of adults from across the United States and allows us to compare different aspects of well-being between age groups. However, since our analysis does not use survey weights, our results may not fully represent the entire U.S. adult population. Another limitation is that the dataset does not indicate specifically respondents using ChatGPT.
+
+More Information on the Dataset: [2025 National Health Interview Survey](https://www.cdc.gov/nchs/nhis/documentation/2025-nhis.html)
+
+:::
+
+```{r}
+#| title: NHIS Data Preview
+
+datatable(head(The_filter_df, 100))
+```
+
+## Row
+
+::: {.card title="Dataset 2: ChatGPT Usage by Age Group"}
+
+The second dataset was created by the Pew Research Center. It measures the percentage of U.S. adults who reported having used ChatGPT from 2023 to 2026 through surveys. The dataset contains 20 percentage values across four years, including four age groups and the overall U.S. adult population. The most recent survey was conducted from February 17 to February 23, 2026, with 5,119 U.S. adults participating. For our project, we mainly focus on the 2025 data for the 18–29 and 30–49 age groups.
+
+The benefit of this dataset is that it allows us to compare ChatGPT usage between different age groups and observe how usage has changed over time. However, the dataset only provides percentages for each age group rather than individual responses. It also does not provide information about how frequently people use ChatGPT or why they use it. Since the two datasets were collected separately, we can compare patterns between age groups, but we cannot determine whether ChatGPT usage directly affects an individual's well-being.
+
+More Information on the Dataset: [Majorities of adults under 50 now use ChatGPT](https://www.pewresearch.org/chart/majorities-of-adults-under-50-now-use-chatgpt/)
+
+:::
+
+```{r}
+#| title: ChatGPT Usage Data
+
+datatable(chatgpt_usage_df)
+```
+
+# Group Information {scrolling="true"}
+
+## Row {height=240px}
+
+::: {.card title="INFO 201 — Course and Group Information"}
+
+**University of Washington — The Information School (iSchool)**
+
+**Course:** INFO 201 — Foundational Skills for Data Science | Fall 2026
+
+**Instructor:** Prof. Kyle Thayer ([kmthayer@uw.edu](mailto:kmthayer@uw.edu))
+
+**Teaching Assistant:** Hy Ngo
+
+**Lab Section:** AE — Wednesday (9:30–10:20 AM) | **Group:** AE-1
+
+**Research Topic:** Our group is interested in exploring how 
+the increasing use of AI chatbots relates to loneliness, 
+social interaction, emotional support, and overall well-being 
+among different adult age groups in the United States.
+
+:::
+
+## Row
+
+::: {.card title="Junkai Chen"}
+
+**Affiliation:** University of Washington
+
+**UW Email:** [juchen1@uw.edu](mailto:juchen1@uw.edu)
+
+### Personal Introduction
+
+Junkai is interested in how AI technologies such as chatbots 
+are changing the way people learn, live, and connect with 
+others. He wants to explore how growing reliance on AI for 
+information, advice, and emotional support affects independent 
+thinking and personal relationships.
+
+He hopes to major in Informatics to study the relationship 
+between people and technology, with a focus on interface 
+design and human-computer interaction. He is also interested 
+in how recommendation algorithms shape what people see and think.
+
+In the future, he hopes to combine programming and design 
+to create tools that are easier to use and accessible to 
+people from different backgrounds.
+
+:::
+
+::: {.card title="Sebastian Mitchell-Hernandez"}
+
+**Affiliation:** University of Washington
+
+**UW Email:** [smitch7@uw.edu](mailto:smitch7@uw.edu)
+
+### Personal Introduction
+
+Sebastian is interested in how people are becoming more 
+reliant on chatbots and what the implications of that might be.
+
+He is interested in using Informatics as a minor to help him 
+in whatever career he goes into so that he is equipped with 
+skills that could prove important as AI continues to advance 
+and become more and more integrated into society.
+
+:::
+
+::: {.card title="Isabella Yoyongco"}
+
+**Affiliation:** Informatics, University of Washington
+
+**UW Email:** [iyoyon@uw.edu](mailto:iyoyon@uw.edu)
+
+### Personal Introduction
+
+Bella is interested in exploring the impact of chatbots on 
+social interaction and health.
+
+She is interested in Informatics specifically for design 
+(UX/UI or product) and AI governance. She thinks it is 
+important to learn how data can be used to identify trends 
+and better understand people's behaviors, considering how 
+much data is created in our modern world and its tendency 
+to be manipulated.
+
+:::
+
+# ChatGPT Usage
+
+## Row {height=65%}
+
+```{r}
+#| title: ChatGPT Usage by Age Group (2023–2026)
+
+chatgpt_plot <- chatgpt_usage_long_df |>
+  filter(age_group == "18-29" | age_group == "30-49") |>
+  ggplot() +
+  geom_col(
+    aes(
+      x = year,
+      y = usage_percent,
+      fill = age_group,
+      text = paste(
+        "Year:", year,
+        "<br>Age Group:", age_group,
+        "<br>ChatGPT Usage:", usage_percent, "%"
+      )
+    ),
+    position = "dodge"
+  ) +
+  scale_fill_manual(values = custom_colors) +
+  labs(
+    x = "Year",
+    y = "Ever Used ChatGPT (%)",
+    fill = "Age Group"
+  )
+
+ggplotly(chatgpt_plot, tooltip = "text")
+```
+
+## Row {height=35%}
+
+```{r}
+#| title: ChatGPT Usage Data
+
+datatable(chatgpt_usage_df)
+```
+
+# Loneliness (2025)
+
+## Row
+
+```{r}
+#| title: Loneliness by Age Group in 2025
+
+loneliness_df <- joined_df |>
+  filter(
+    LONELY_A %in% c(
+      "Always", "Usually", "Sometimes", "Rarely", "Never"
+    )
+  ) |>
+  group_by(age_group, LONELY_A) |>
+  summarize(people = n()) |>
+  group_by(age_group) |>
+  mutate(percent = people / sum(people) * 100)
+
+loneliness_plot <- ggplot(data = loneliness_df) +
+  geom_col(
+    aes(
+      x = LONELY_A,
+      y = percent,
+      fill = age_group,
+      text = paste(
+        "Age Group:", age_group,
+        "<br>Response:", LONELY_A,
+        "<br>People:", people,
+        "<br>Percentage:", round(percent, 2), "%"
+      )
+    ),
+    position = "dodge"
+  ) +
+  scale_x_discrete(
+    limits = c("Always", "Usually", "Sometimes", "Rarely", "Never")
+  ) +
+  scale_fill_manual(values = custom_colors) +
+  labs(
+    x = "How Often Lonely",
+    y = "Respondents (%)",
+    fill = "Age Group",
+    caption = "Unweighted NHIS 2025 sample; valid responses only"
+  )
+
+ggplotly(loneliness_plot, tooltip = "text")
+```
+
+# Social and Family Connections (2025)
+
+## Row
+
+```{r}
+#| title: Social and Family Connections by Age Group in 2025
+
+connections_df <- joined_df |>
+  filter(
+    WPHSOCFC_A %in% c(
+      "Excellent", "Very Good", "Good", "Fair", "Poor"
+    )
+  ) |>
+  group_by(age_group, WPHSOCFC_A) |>
+  summarize(people = n()) |>
+  group_by(age_group) |>
+  mutate(percent = people / sum(people) * 100)
+
+connections_plot <- ggplot(data = connections_df) +
+  geom_col(
+    aes(
+      x = WPHSOCFC_A,
+      y = percent,
+      fill = age_group,
+      text = paste(
+        "Age Group:", age_group,
+        "<br>Connection Rating:", WPHSOCFC_A,
+        "<br>People:", people,
+        "<br>Percentage:", round(percent, 2), "%"
+      )
+    ),
+    position = "dodge"
+  ) +
+  scale_x_discrete(
+    limits = c("Excellent", "Very Good", "Good", "Fair", "Poor")
+  ) +
+  scale_fill_manual(values = custom_colors) +
+  labs(
+    x = "Connection Rating",
+    y = "Respondents (%)",
+    fill = "Age Group",
+    caption = "Unweighted NHIS 2025 sample; valid responses only"
+  )
+
+ggplotly(connections_plot, tooltip = "text")
+```
+
+# Social and Emotional Support (2025)
+
+## Row
+
+
+```{r}
+#| title: Social and Emotional Support by Age Group in 2025
+
+support_df <- joined_df |>
+  filter(
+    SUPPORT_A %in% c(
+      "Always", "Usually", "Sometimes", "Rarely", "Never"
+    )
+  ) |>
+  group_by(age_group, SUPPORT_A) |>
+  summarize(people = n()) |>
+  group_by(age_group) |>
+  mutate(percent = people / sum(people) * 100)
+
+support_plot <- ggplot(data = support_df) +
+  geom_col(
+    aes(
+      x = SUPPORT_A,
+      y = percent,
+      fill = age_group,
+      text = paste(
+        "Age Group:", age_group,
+        "<br>Response:", SUPPORT_A,
+        "<br>People:", people,
+        "<br>Percentage:", round(percent, 2), "%"
+      )
+    ),
+    position = "dodge"
+  ) +
+  scale_x_discrete(
+    limits = c("Always", "Usually", "Sometimes", "Rarely", "Never")
+  ) +
+  scale_fill_manual(values = custom_colors) +
+  labs(
+    x = "How Often Needed Support Is Received",
+    y = "Respondents (%)",
+    fill = "Age Group",
+    caption = "Unweighted NHIS 2025 sample; valid responses only"
+  )
+
+ggplotly(support_plot, tooltip = "text")
+```
+
+# Weekly Social Contact (2025)
+
+## Row
+
+```{r}
+#| title: Weekly Social Contact by Age Group in 2025
+
+social_contact_df <- joined_df |>
+  filter(
+    SCONNECT1_A %in% c(
+      "Never or less than once a week",
+      "1 to 2 times",
+      "3 to 4 times",
+      "5 or more times"
+    )
+  ) |>
+  group_by(age_group, SCONNECT1_A) |>
+  summarize(people = n()) |>
+  group_by(age_group) |>
+  mutate(percent = people / sum(people) * 100)
+
+social_contact_plot <- ggplot(data = social_contact_df) +
+  geom_col(
+    aes(
+      x = SCONNECT1_A,
+      y = percent,
+      fill = age_group,
+      text = paste(
+        "Age Group:", age_group,
+        "<br>Weekly Contact:", SCONNECT1_A,
+        "<br>People:", people,
+        "<br>Percentage:", round(percent, 2), "%"
+      )
+    ),
+    position = "dodge"
+  ) +
+  scale_x_discrete(
+    limits = c(
+      "Never or less than once a week",
+      "1 to 2 times",
+      "3 to 4 times",
+      "5 or more times"
+    )
+  ) +
+  scale_fill_manual(values = custom_colors) +
+  labs(
+    x = "Meetings per Week (Excluding Household Members)",
+    y = "Respondents (%)",
+    fill = "Age Group",
+    caption = "Unweighted NHIS 2025 sample; valid responses only"
+  )
+
+ggplotly(social_contact_plot, tooltip = "text")
+```
+
+# Social Well-Being Overview
+
+## Row
+
+```{r}
+
+#| title: Social Well-Being by Age Group in 2025
+
+wellbeing_df <- bind_rows(
+  loneliness_df |>
+    select(age_group, response = LONELY_A, people, percent) |>
+    mutate(indicator = "Loneliness"),
+
+  connections_df |>
+    select(age_group, response = WPHSOCFC_A, people, percent) |>
+    mutate(indicator = "Social and Family Connections"),
+
+  support_df |>
+    select(age_group, response = SUPPORT_A, people, percent) |>
+    mutate(indicator = "Social and Emotional Support"),
+
+  social_contact_df |>
+    select(age_group, response = SCONNECT1_A, people, percent) |>
+    mutate(indicator = "Weekly Social Contact")
+)
+
+wellbeing_df <- wellbeing_df |>
+  mutate(
+    response = factor(
+      response,
+      levels = c(
+        "Always",
+        "Usually",
+        "Sometimes",
+        "Rarely",
+        "Never",
+        "Excellent",
+        "Very Good",
+        "Good",
+        "Fair",
+        "Poor",
+        "Never or less than once a week",
+        "1 to 2 times",
+        "3 to 4 times",
+        "5 or more times"
+      )
+    )
+  )
+
+wellbeing_plot <- ggplot(data = wellbeing_df) +
+  geom_line(
+    aes(
+      x = response,
+      y = percent,
+      color = age_group,
+      group = age_group
+    ),
+    linewidth = 1
+  ) +
+  geom_point(
+    aes(
+      x = response,
+      y = percent,
+      color = age_group,
+      text = paste(
+        "Indicator:", indicator,
+        "<br>Age Group:", age_group,
+        "<br>Response:", response,
+        "<br>People:", people,
+        "<br>Percentage:", round(percent, 2), "%"
+      )
+    ),
+    size = 3
+  ) +
+  facet_wrap(
+    ~indicator,
+    scales = "free_x",
+    ncol = 2
+  ) +
+  scale_color_manual(values = custom_colors) +
+  scale_x_discrete(
+    labels = c(
+      "Always" = "Always",
+      "Usually" = "Usually",
+      "Sometimes" = "Sometimes",
+      "Rarely" = "Rarely",
+      "Never" = "Never",
+      "Excellent" = "Excellent",
+      "Very Good" = "Very Good",
+      "Good" = "Good",
+      "Fair" = "Fair",
+      "Poor" = "Poor",
+      "Never or less than once a week" = "Less than once/week",
+      "1 to 2 times" = "1-2 times",
+      "3 to 4 times" = "3-4 times",
+      "5 or more times" = "5+ times"
+    )
+  ) +
+  labs(
+    x = "Survey Response",
+    y = "Respondents (%)",
+    color = "Age Group",
+    caption = "Unweighted NHIS 2025 sample; valid responses only"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.spacing.x = grid::unit(2, "lines"),
+    panel.spacing.y = grid::unit(5, "lines"),
+    axis.text.x = element_text(size = 10),
+    axis.text.y = element_text(size = 10),
+    axis.title = element_text(size = 12),
+    strip.text = element_text(
+      size = 12,
+      face = "bold",
+      color = "#4B2E83"
+    ),
+    legend.position = "top",
+    legend.title = element_text(size = 11),
+    legend.text = element_text(size = 10)
+  )
+
+ggplotly(wellbeing_plot, tooltip = "text")
+```
+
+# Coding Notes {scrolling="true"}
+
+## Row
+
+::: {.card title="Data Processing Tools"}
+
+### read.csv() — text and check.names
+
+When creating the ChatGPT usage data frame, we wanted to
+include the survey percentages directly in our code instead
+of loading another CSV file. We used the text argument in
+read.csv() and check.names = FALSE to preserve the original
+year column names, such as 2023 and 2025.
+
+### Conditional Transformation — case_when()
+
+One problem we encountered when joining the two datasets
+was that the NHIS dataset recorded individual ages, while
+the Pew Research dataset used age groups. We used
+case_when() to divide respondents into the 18–29 and
+30–49 age groups so that the two datasets could be joined.
+
+An alternative would be to filter the two age groups
+separately and then combine them, but case_when() reduces
+repeated code and makes the transformation simpler.
+
+### bind_rows()
+
+When creating our social well-being overview, we wanted
+to combine four different indicators into one visualization.
+However, the four indicators were stored in separate data
+frames, and left_join() from class would combine columns
+rather than stack the data frames vertically.
+
+We used ChatGPT to learn how to use bind_rows() after
+giving the four data frames matching column names.
+This allowed us to create one data frame containing
+all four well-being indicators.
+
+### factor() and levels
+
+After combining the four indicators, we needed to preserve
+the actual order of the survey responses instead of letting
+R arrange them alphabetically.
+
+We learned how to use factor() with the levels argument
+through ChatGPT. This allowed us to maintain the correct
+response order when creating the combined line graph.
+
+### head()
+
+The original NHIS dataset contains thousands of observations,
+which would make displaying the entire dataset unnecessary
+for a simple data preview.
+
+With help from ChatGPT, we used head() to display the first
+100 observations without changing the dataset used in
+our analysis.
+
+:::
+
+## Row
+
+::: {.card title="Data Visualization Tools"}
+
+### scale_x_discrete()
+
+When we first created our graphs, the survey responses on
+the x-axis were arranged alphabetically instead of following
+their actual order. For example, Always, Never, Rarely,
+Sometimes, and Usually appeared in the wrong order.
+
+We could not directly use scale_x_continuous() from class
+because our survey responses were categorical rather than
+continuous numerical data. We used ChatGPT to learn how
+to use scale_x_discrete() with the limits argument to
+correct the response order.
+
+We also used the labels argument to shorten some of the
+longer responses in the weekly social contact graph.
+This improved readability without changing the original data.
+
+### facet_wrap() — free_x and ncol
+
+Although we learned facet_wrap() in class, we encountered
+a problem because the four well-being indicators had
+different response categories.
+
+We learned about scales = "free_x" and ncol = 2 through
+ChatGPT. These arguments allowed each indicator to have
+its own x-axis categories while arranging the four graphs
+in a two-by-two layout with the same y-axis scale.
+
+### group = age_group
+
+When creating the combined line graph, we needed to connect
+the data points belonging to the same age group rather than
+connect unrelated observations.
+
+With help from ChatGPT, we learned to use group = age_group
+inside aes() to create separate lines for the two age groups.
+
+### scale_color_manual()
+
+We learned scale_fill_manual() in class, which allowed us
+to change the colors of our bar charts. However, our combined
+line graph used color instead of fill.
+
+We learned how to use scale_color_manual() through ChatGPT
+so that the line graphs could use the same purple and gold
+colors as our bar charts.
+
+### theme_minimal(), theme(), and element_text()
+
+After creating the combined line graph, we noticed that
+some x-axis labels overlapped with the titles of the graphs
+below them. The original graph layout made it difficult
+to read the survey responses.
+
+We used ChatGPT to learn about theme_minimal(), theme(),
+and element_text(). These tools allowed us to adjust the
+font sizes, graph titles, legend position, and overall
+appearance of the visualization.
+
+### grid::unit() and panel.spacing
+
+The four graphs in our combined visualization were too
+close to each other, especially after converting the graph
+into an interactive visualization with ggplotly().
+
+We learned how to use grid::unit() with panel.spacing.x
+and panel.spacing.y through ChatGPT. We used these settings
+to increase the horizontal and vertical spacing between
+the graphs.
+
+### HTML Line Breaks
+
+When displaying information through interactive tooltips,
+we wanted the age group, response, number of respondents,
+and percentage to appear on separate lines.
+
+We used the HTML line break tag to organize this information
+inside the tooltip. We learned this method with help from
+ChatGPT to make the interactive information easier to read.
+
+:::
+
+## Row
+
+::: {.card title="Dashboard Layout and Styling"}
+
+### Dashboard Cards, Scrolling, and Flow Layout
+
+When creating the Data Context, Topical Overview, and Group 
+Information pages, we noticed that the default dashboard layout 
+created large amounts of unnecessary blank space or compressed 
+long sections of text. The regular row layout and fixed row 
+heights were not flexible enough for cards containing different 
+amounts of text.
+
+With help from ChatGPT, we learned how to use the `.card` syntax, 
+`scrolling="true"`, `.flow`, and `fill="false"`. These options 
+helped us organize the dashboard and adjust the layout based 
+on the amount of content instead of forcing every card to fill 
+the available space.
+### Custom SCSS and CSS
+
+Although we learned about custom SCSS in class, we wanted
+our dashboard to have a consistent color scheme that
+matched the University of Washington's purple and gold
+colors.
+
+The default themes did not provide the exact appearance
+we wanted for the navigation bar, card headers, and
+interactive tables. We used ChatGPT to identify additional
+SCSS variables and CSS selectors to customize these
+specific parts of our dashboard.
+
+:::
+
+# Final Conclusion {scrolling="true"}
+
+## Row {height=380px}
+
+::: {.card title="Major Findings"}
+
+When looking over the data we collected for this project, we have three takeaways. The first thing we found was that young adults aged 18–29 reported feeling lonely more often than adults aged 30–49, while also having a higher rate of ChatGPT usage. In 2025, 58% of adults aged 18–29 had used ChatGPT compared to 41% of adults aged 30–49. This suggests that there could be a relationship between loneliness and chatbot usage. 
+
+Now while younger adults have a higher rate of AI usage, our graphs show that there is not much of a difference between the two age groups in terms of social and emotional support as well as social and family connections. 
+
+Another interesting thing we found was that younger adults actually had more frequent weekly social interactions outside of their households despite their higher usage of ChatGPT. This could be due to younger adults being in school or having other commitments that require them to interact with people more often. However, the quality of these interactions could be different from the more intentional social interactions that older adults may have. This could also explain why younger adults still report higher levels of loneliness despite interacting with people more often. 
+
+As such, we found that despite the growing presence of AI in people's lives, it does not necessarily mean that people are interacting with others less.
+:::
+
+## Row {height=230px}
+
+::: {.card title="Summary of Research Questions"}
+
+| Research Questions | Findings |
+|---|---|
+| Is there an association between higher levels of reported loneliness and higher chatbot usage? | **Possible, but inconclusive.** |
+| Do older adults with less AI use experience better socializing scores? | **No, not necessarily.** |
+| Does a person's age help to dictate if they go to AI for social or emotional support? | **Data is inconclusive.** |
+
+
+:::
+
+## Row {height=340px}
+
+::: {.card title="Data Bias and Limitations"}
+
+When looking at the validity and answers of our results, we figured our data exploration could be underestimating the actual usage of chatbots. We considered many factors, like some people not feeling comfortable reporting their usage of AI due to the negative views that others may have towards it, as well as AI being prohibited in sectors of people's lives like its usage in schools and workplaces. 
+
+People may also have different definitions of what they consider to be social and emotional support, with some even considering AI as a source of support in itself. Another limitation of our project is that the two datasets were collected separately and as such we do not know if the people who reported feeling lonely are the same people who use ChatGPT. 
+
+While we were able to find some answers to our first two research questions, the data was not enough to answer whether a person's age influences their decision to go to AI specifically for social or emotional support.
+
+:::
+
+## Row {height=300px}
+
+::: {.card title="Future Research Directions"}
+
+The direction we would like to take for the future with our research, would be looking more into the reasoning behind people's usage of AI chatbots and the views that the general public has on its usage.
+
+Rather than only looking at how many people use ChatGPT, we would like to see what people are actually using it for, whether it is for school, work, entertainment, advice, or emotional support. 
+
+We also think it would be interesting to look into the quality of people's social interactions rather than just how often they interact with others. 
+
+With AI becoming more integrated into people's everyday lives, gaining a better understanding of these aspects could help us see their effects and how to support those who believe in this as a replacement for human interaction.
+
+:::
